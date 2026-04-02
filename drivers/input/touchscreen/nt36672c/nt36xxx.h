@@ -199,7 +199,5 @@ int32_t nvt_write_addr(uint32_t addr, uint8_t data);
 void nvt_set_dbgfw_status(bool enable);
 bool nvt_get_dbgfw_status(void);
 int32_t nvt_set_pocket_palm_switch(uint8_t pocket_palm_switch);
-#if NVT_TOUCH_ESD_PROTECT
 extern void nvt_esd_check_enable(uint8_t enable);
-#endif /* #if NVT_TOUCH_ESD_PROTECT */
 #endif /* _LINUX_NVT_TOUCH_H */
