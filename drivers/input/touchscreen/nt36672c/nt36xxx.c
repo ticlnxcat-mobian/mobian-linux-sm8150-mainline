@@ -1512,7 +1512,7 @@ Description:
 return:
 	Executive outcomes. 0---succeed.
 *******************************************************/
-void nvt_ts_remove(struct spi_device *client)
+static void nvt_ts_remove(struct spi_device *client)
 {
 	NVT_LOG("Removing driver...\n");
 
