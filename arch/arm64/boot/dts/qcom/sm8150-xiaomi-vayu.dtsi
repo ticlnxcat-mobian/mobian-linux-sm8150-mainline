@@ -614,22 +614,22 @@
 
 &remoteproc_adsp {
 	status = "okay";
-	firmware-name = "qcom/sm8150/xiaomi/vayu/adsp.mbn";
+	firmware-name = "qcom/sm8150/vayu/adsp.mbn";
 };
 
 &remoteproc_cdsp {
 	status = "okay";
-	firmware-name = "qcom/sm8150/xiaomi/vayu/cdsp.mbn";
+	firmware-name = "qcom/sm8150/vayu/cdsp.mbn";
 };
 
 &remoteproc_mpss {
 	status = "okay";
-	firmware-name = "qcom/sm8150/xiaomi/vayu/modem.mbn";
+	firmware-name = "qcom/sm8150/vayu/modem.mbn";
 };
 
 &remoteproc_slpi {
 	status = "okay";
-	firmware-name = "qcom/sm8150/xiaomi/vayu/slpi.mbn";
+	firmware-name = "qcom/sm8150/vayu/slpi.mbn";
 };
 
 &sdhc_2 {
