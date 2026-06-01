@@ -469,6 +469,13 @@
 	};
 };
 
+&ipa {
+	status = "okay";
+	qcom,gsi-loader = "self";
+	memory-region = <&ipa_fw_mem>;
+	firmware-name = "qcom/sm8150/vayu/ipa_fws.mbn";
+};
+
 &mdss {
 	status = "okay";
 };
