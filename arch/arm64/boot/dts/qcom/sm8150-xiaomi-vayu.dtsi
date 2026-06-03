@@ -207,7 +207,7 @@
 
 		vreg_s5a_2p0: smps5 {
 			regulator-min-microvolt = <1904000>;
-			regulator-max-microvolt = <2000000>;
+			regulator-max-microvolt = <2040000>;
 		};
 
 		vreg_s6a_0p9: smps6 {
