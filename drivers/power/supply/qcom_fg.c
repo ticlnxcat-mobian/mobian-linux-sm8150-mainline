@@ -17,6 +17,12 @@
 
 /* SOC */
 #define BATT_MONOTONIC_SOC 0x009
+#define BATT_SOC_EN_CTL 0x046
+#define BATT_SOC_RESTART 0x048
+#define BATT_SOC_INT_RT_STS 0x010
+#define FG_ALGORITHM_EN_BIT BIT(7)
+#define RESTART_GO_BIT BIT(0)
+#define SOC_READY_BIT BIT(1)
 
 /* BATT */
 #define PARAM_ADDR_BATT_TEMP 0x150
@@ -1084,6 +1090,51 @@ static int qcom_fg_clear_ima(struct qcom_fg_chip *chip, bool check_hw_sts)
 	return 0;
 }
 
+static int qcom_fg_restart_algorithm(struct qcom_fg_chip *chip)
+{
+	u8 sts;
+	int ret, i;
+
+	ret = qcom_fg_masked_write(chip, BATT_SOC_EN_CTL, FG_ALGORITHM_EN_BIT,
+				   FG_ALGORITHM_EN_BIT);
+	if (ret) {
+		dev_err(chip->dev, "Failed to enable FG algorithm: %d\n", ret);
+		return ret;
+	}
+
+	ret = qcom_fg_masked_write(chip, BATT_SOC_RESTART, RESTART_GO_BIT,
+				   RESTART_GO_BIT);
+	if (ret) {
+		dev_err(chip->dev, "Failed to set RESTART_GO: %d\n", ret);
+		return ret;
+	}
+
+	for (i = 0; i < 100; i++) {
+		ret = qcom_fg_read(chip, &sts, BATT_SOC_INT_RT_STS, 1);
+		if (ret) {
+			dev_err(chip->dev, "Failed to read INT_RT_STS: %d\n",
+				ret);
+			break;
+		}
+		if (sts & SOC_READY_BIT)
+			break;
+		msleep(10);
+	}
+
+	if (i >= 100)
+		dev_warn(chip->dev,
+			 "SOC_READY timeout, algorithm may not be running\n");
+
+	ret = qcom_fg_masked_write(chip, BATT_SOC_RESTART, RESTART_GO_BIT, 0);
+	if (ret) {
+		dev_err(chip->dev, "Failed to clear RESTART_GO: %d\n", ret);
+		return ret;
+	}
+
+	dev_info(chip->dev, "Fuel gauge algorithm initialized\n");
+	return 0;
+}
+
 static irqreturn_t qcom_fg_handle_soc_delta(int irq, void *data)
 {
 	struct qcom_fg_chip *chip = data;
@@ -1347,6 +1398,11 @@ static int qcom_fg_probe(struct platform_device *pdev)
 			return ret;
 		}
 	}
+
+	ret = qcom_fg_restart_algorithm(chip);
+	if (ret)
+		dev_warn(chip->dev, "Failed to restart FG algorithm: %d\n",
+			 ret);
 
 	return 0;
 }
