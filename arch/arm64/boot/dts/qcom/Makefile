@@ -1,4 +1,16 @@
 # SPDX-License-Identifier: GPL-2.0
+# Specific devices filter
+QCOM_SPECIFIC_DTBS := \
+       sm8150-xiaomi-vayu-huaxing.dtb \
+       sm8150-xiaomi-vayu-tianma.dtb
+
+ifdef CONFIG_QCOM_DTS_BUILD_SPECIFIC_ONLY
+# Build only specific devices list
+dtb-$(CONFIG_ARCH_QCOM) += $(QCOM_SPECIFIC_DTBS)
+
+else
+# Build all Qualcomm device trees (default behavior)
+
 dtb-$(CONFIG_ARCH_QCOM)	+= apq8016-sbc.dtb
 
 apq8016-sbc-d3-camera-mezzanine-dtbs	:= apq8016-sbc.dtb apq8016-sbc-d3-camera-mezzanine.dtbo
@@ -451,3 +463,5 @@ x1p42100-lenovo-thinkbook-16-el2-dtbs	:= x1p42100-lenovo-thinkbook-16.dtb x1-el2
 dtb-$(CONFIG_ARCH_QCOM)	+= x1p42100-lenovo-thinkbook-16.dtb x1p42100-lenovo-thinkbook-16-el2.dtb
 x1p64100-microsoft-denali-el2-dtbs	:= x1p64100-microsoft-denali.dtb x1-el2.dtbo
 dtb-$(CONFIG_ARCH_QCOM)	+= x1p64100-microsoft-denali.dtb x1p64100-microsoft-denali-el2.dtb
+
+endif # CONFIG_QCOM_DTS_BUILD_SPECIFIC_ONLY

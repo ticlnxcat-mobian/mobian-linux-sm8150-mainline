@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: GPL-2.0
+
+config QCOM_DTS_BUILD_SPECIFIC_ONLY
+       bool "Build only specific Qualcomm device trees"
+       depends on ARCH_QCOM
+       help
+         When enabled, only a specific subset of Qualcomm device trees
+         will be built. This is useful for development and testing,
+
+         The list of specific devices is implemented in:
+         arch/arm64/boot/dts/qcom/Makefile
+         (CONFIG_QCOM_DTS_BUILD_SPECIFIC_ONLY variable)
+
+         When disabled (default), all Qualcomm device trees will be built.
+
+         If unsure, say N.
