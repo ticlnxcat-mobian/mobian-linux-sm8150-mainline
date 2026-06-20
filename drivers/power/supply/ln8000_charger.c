@@ -25,7 +25,6 @@
 #include <linux/mutex.h>
 #include <linux/delay.h>
 #include <linux/of_irq.h>
-#include <linux/of_gpio.h>
 #include <linux/of_device.h>
 #include <linux/pm_runtime.h>
 #include <linux/pm_wakeup.h>
