@@ -478,10 +478,23 @@ static u32 ufs_qcom_get_hs_gear(struct ufs_hba *hba)
 {
 	struct ufs_qcom_host *host = ufshcd_get_variant(hba);
 
-	if (host->hw_ver.major >= 0x4)
-		return UFS_QCOM_MAX_GEAR(ufshcd_readl(hba, REG_UFS_PARAM0));
+	/*
+	 * UFS host controllers with hw_ver.major >= 0x4 (v4 UniPro) expose
+	 * REG_UFS_PARAM0 (offset 0xD0) which reports the PHY's maximum
+	 * supported HS gear in bits [6:4]:
+	 *
+	 *   MAX_HS_GEAR_MASK = GENMASK(6, 4)
+	 *   001 = HS-G1, 010 = HS-G2, 011 = HS-G3, 100 = HS-G4
+	 *
+	 * For example, REG_UFS_PARAM0 = 0x42 => bits [6:4] = 010b => gear 4.
+	 */
+	if (host->hw_ver.major >= 0x4) {
+		u32 reg = ufshcd_readl(hba, REG_UFS_PARAM0);
+		dev_info(hba->dev, "REG_UFS_PARAM0 = 0x%08x\n", reg);
+		return UFS_QCOM_MAX_GEAR(reg);
+	}
 
-	/* Default is HS-G3 */
+	/* Pre-v4 controllers: default to HS-G3 */
 	return UFS_HS_G3;
 }
 
@@ -1022,6 +1035,11 @@ static int ufs_qcom_pwr_change_notify(struct ufs_hba *hba,
 		if (hba->dev_quirks & UFS_DEVICE_QUIRK_PA_TX_DEEMPHASIS_TUNING)
 			ufs_qcom_set_tx_hs_equalizer(hba,
 					dev_req_params->gear_tx, dev_req_params->lane_tx);
+
+		dev_info(hba->dev, "negotiated gear: rx=%d, tx=%d, lanes=%d/%d, rate=%d\n",
+			 dev_req_params->gear_rx, dev_req_params->gear_tx,
+			 dev_req_params->lane_rx, dev_req_params->lane_tx,
+			 dev_req_params->hs_rate);
 
 		break;
 	case POST_CHANGE:
