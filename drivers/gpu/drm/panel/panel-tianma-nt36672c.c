@@ -43,6 +43,7 @@ static void tianma_nt36672c_reset(struct tianma_nt36672c *ctx)
 static int tianma_nt36672c_on(struct tianma_nt36672c *ctx)
 {
 	struct mipi_dsi_multi_context dsi_ctx = { .dsi = ctx->dsi };
+	struct device *dev = &ctx->dsi->dev;
 
 	ctx->dsi->mode_flags |= MIPI_DSI_MODE_LPM;
 
@@ -106,10 +107,10 @@ static int tianma_nt36672c_on(struct tianma_nt36672c *ctx)
 	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0x38, 0xf2);
 	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0x39, 0xf2);
 
-        ret = mipi_dsi_dcs_set_pixel_format_multi(&dsi_ctx, 0xef);
-	if (ret < 0) {
-		dev_err(dev, "Failed to set pixel format: %d\n", ret);
-		return ret;
+	mipi_dsi_dcs_set_pixel_format_multi(&dsi_ctx, 0xef);
+	if (dsi_ctx.accum_err) {
+		dev_err(dev, "Failed to set pixel format: %d\n", dsi_ctx.accum_err);
+		return dsi_ctx.accum_err;
 	}
 
 	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0x3b, 0xec);
@@ -131,10 +132,10 @@ static int tianma_nt36672c_on(struct tianma_nt36672c *ctx)
 	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0x4f, 0x99);
 	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0x50, 0x80);
 
-	ret = mipi_dsi_dcs_set_display_brightness_multi(&dsi_ctx, 0x0068);
-	if (ret < 0) {
-		dev_err(dev, "Failed to set display brightness: %d\n", ret);
-		return ret;
+	mipi_dsi_dcs_set_display_brightness_multi(&dsi_ctx, 0x0068);
+	if (dsi_ctx.accum_err) {
+		dev_err(dev, "Failed to set display brightness: %d\n", dsi_ctx.accum_err);
+		return dsi_ctx.accum_err;
 	}
 
 	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0x52, 0x66);
@@ -166,22 +167,22 @@ static int tianma_nt36672c_on(struct tianma_nt36672c *ctx)
 	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0xfb, 0x01);
 	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0xc0, 0x03);
 
-	ret = mipi_dsi_dcs_set_display_brightness_multi(&dsi_ctx, 0xb50d);
-        if (ret < 0) {
-                dev_err(dev, "Failed to set display brightness: %d\n", ret);
-                return ret;
-        }
+	mipi_dsi_dcs_set_display_brightness_multi(&dsi_ctx, 0xb50d);
+	if (dsi_ctx.accum_err) {
+		dev_err(dev, "Failed to set display brightness: %d\n", dsi_ctx.accum_err);
+		return dsi_ctx.accum_err;
+	}
 
 	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, MIPI_DCS_WRITE_CONTROL_DISPLAY,
 				     0x24);
 	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0xff, 0x10);
 	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0x11, 0x00);
 
-	ret = mipi_dsi_msleep(&dsi_ctx, 70);
-        if (ret < 0) {
-                dev_err(dev, "Failed to enter sleep mode: %d\n", ret);
-                return ret;
-        }
+	mipi_dsi_msleep(&dsi_ctx, 70);
+	if (dsi_ctx.accum_err) {
+		dev_err(dev, "Failed to enter sleep mode: %d\n", dsi_ctx.accum_err);
+		return dsi_ctx.accum_err;
+	}
 
 	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0x29, 0x00);
 	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0xff, 0x27);
