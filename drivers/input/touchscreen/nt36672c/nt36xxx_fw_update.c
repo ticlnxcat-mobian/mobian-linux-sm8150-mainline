@@ -26,7 +26,7 @@
 #include <linux/delay.h>
 #include <linux/ktime.h>
 #include <linux/firmware.h>
-#include <linux/gpio.h>
+#include <linux/gpio/consumer.h>
 
 #include "nt36xxx.h"
 
@@ -989,10 +989,10 @@ static int32_t nvt_download_firmware(void)
 		 * Send eng reset cmd before download FW
 		 * Keep TP_RESX low when send eng reset cmd
 		 */
-		gpio_set_value(ts->reset_gpio, 0);
+		gpiod_set_value(ts->reset_gpio, 0);
 		mdelay(1);
 		nvt_eng_reset();
-		gpio_set_value(ts->reset_gpio, 1);
+		gpiod_set_value(ts->reset_gpio, 1);
 		mdelay(10);
 		nvt_bootloader_reset();
 

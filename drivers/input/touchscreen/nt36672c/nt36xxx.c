@@ -21,12 +21,11 @@
 #include <linux/module.h>
 #include <linux/interrupt.h>
 #include <linux/irq.h>
-#include <linux/gpio.h>
+#include <linux/gpio/consumer.h>
 #include <linux/proc_fs.h>
 #include <asm/uaccess.h>
 #include <linux/uaccess.h>
 #include <linux/input/mt.h>
-#include <linux/of_gpio.h>
 #include <linux/of_irq.h>
 #include <linux/debugfs.h>
 #include <linux/pinctrl/consumer.h>
@@ -805,10 +804,17 @@ static int32_t nvt_parse_dt(struct device *dev)
 	struct device_node *np = dev->of_node;
 	int32_t ret = 0;
 
-	ts->reset_gpio = of_get_named_gpio(np, "novatek,reset-gpio", 0);
-	NVT_LOG("novatek,reset-gpio=%d\n", ts->reset_gpio);
-	ts->irq_gpio = of_get_named_gpio(np, "novatek,irq-gpio", 0);
-	NVT_LOG("novatek,irq-gpio=%d\n", ts->irq_gpio);
+	ts->reset_gpio = devm_gpiod_get(dev, "novatek,reset", GPIOD_OUT_LOW);
+	if (IS_ERR(ts->reset_gpio)) {
+		NVT_ERR("Failed to get reset-gpio\n");
+		return PTR_ERR(ts->reset_gpio);
+	}
+
+	ts->irq_gpio = devm_gpiod_get(dev, "novatek,irq", GPIOD_IN);
+	if (IS_ERR(ts->irq_gpio)) {
+		NVT_ERR("Failed to get irq-gpio\n");
+		return PTR_ERR(ts->irq_gpio);
+	}
 
 	ret = of_property_read_u32(np, "novatek,swrst-n8-addr", &SWRST_N8_ADDR);
 	if (ret) {
@@ -851,51 +857,25 @@ static int32_t nvt_parse_dt(struct device *dev)
 /*******************************************************
 Description:
 	Novatek touchscreen config and request gpio
+	Gpio handled by devm_gpiod_get
 return:
 	Executive outcomes. 0---succeed. not 0---failed.
 *******************************************************/
 static int nvt_gpio_config(struct nvt_ts_data *ts)
 {
-	int32_t ret = 0;
-
-	/* request RST-pin (Output/High) */
-	if (gpio_is_valid(ts->reset_gpio)) {
-		ret = gpio_request_one(ts->reset_gpio, GPIOF_OUT_INIT_LOW, "NVT-tp-rst");
-		if (ret) {
-			NVT_ERR("Failed to request NVT-tp-rst GPIO\n");
-			goto err_request_reset_gpio;
-		}
-	}
-
-	/* request INT-pin (Input) */
-	if (gpio_is_valid(ts->irq_gpio)) {
-		ret = gpio_request_one(ts->irq_gpio, GPIOF_IN, "NVT-int");
-		if (ret) {
-			NVT_ERR("Failed to request NVT-int GPIO\n");
-			goto err_request_irq_gpio;
-		}
-	}
 	NVT_LOG("%s Exit\n", __func__);
-	return ret;
-
-err_request_irq_gpio:
-	gpio_free(ts->reset_gpio);
-err_request_reset_gpio:
-	return ret;
+	return 0;
 }
 
 /*******************************************************
 Description:
 	Novatek touchscreen deconfig gpio
+	Gpio cleanup handled by devm
 return:
 	n.a.
 *******************************************************/
 static void nvt_gpio_deconfig(struct nvt_ts_data *ts)
 {
-	if (gpio_is_valid(ts->irq_gpio))
-		gpio_free(ts->irq_gpio);
-	if (gpio_is_valid(ts->reset_gpio))
-		gpio_free(ts->reset_gpio);
 }
 
 module_param_named(esd_check_force, esd_check_force, int, 0664);
@@ -1325,7 +1305,7 @@ static int32_t nvt_ts_probe(struct spi_device *client)
 	/* ---eng reset before TP_RESX high */
 
 	nvt_eng_reset();
-	gpio_set_value(ts->reset_gpio, 1);
+	gpiod_set_value(ts->reset_gpio, 1);
 	NVT_LOG("gpio set complete\n");
 	/* need 10ms delay after POR(power on reset) */
 	msleep(10);
@@ -1381,7 +1361,7 @@ static int32_t nvt_ts_probe(struct spi_device *client)
 		goto err_input_register_device_failed;
 	}
 
-	ts->client->irq = gpio_to_irq(ts->irq_gpio);
+	ts->client->irq = gpiod_to_irq(ts->irq_gpio);
 	if (ts->client->irq) {
 		NVT_LOG("int_trigger_type=%d\n", ts->int_trigger_type);
 		ts->irq_enabled = true;
@@ -1685,7 +1665,7 @@ static int32_t nvt_ts_resume(struct device *dev)
 	NVT_LOG("start\n");
 
 	/* please make sure display reset(RESX) sequence and mipi dsi cmds sent before this */
-	gpio_set_value(ts->reset_gpio, 1);
+	gpiod_set_value(ts->reset_gpio, 1);
 	ret = nvt_update_firmware(ts->firmware_name);
 	if (ret)
 		NVT_ERR("download firmware failed\n");
