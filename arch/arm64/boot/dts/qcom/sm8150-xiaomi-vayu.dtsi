@@ -504,7 +504,7 @@
                 vddio-supply = <&vreg_l14a_1p8>;
 
                 panel-te-gpios = <&tlmm 8 GPIO_ACTIVE_LOW>;
-                pinctrl-names = "panel_active", "panel_suspend";
+                pinctrl-names = "default", "sleep";
                 pinctrl-0 = <&sde_dsi_active &sde_te_active>;
                 pinctrl-1 = <&sde_dsi_suspend &sde_te_suspend>;
 
