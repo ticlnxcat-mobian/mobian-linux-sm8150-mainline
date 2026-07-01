@@ -671,7 +671,7 @@
 	status = "okay";
 
 	nt36672c: touchscreen@0 {
-		compatible = "novatek,NVT-ts-spi";
+		compatible = "novatek,nt36672c-ts-spi";
 		reg = <0>;
 		status = "okay";
 
