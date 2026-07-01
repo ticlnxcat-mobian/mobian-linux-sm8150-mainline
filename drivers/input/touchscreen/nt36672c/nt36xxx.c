@@ -1722,7 +1722,7 @@ MODULE_DEVICE_TABLE(spi, nvt_ts_id);
 
 #ifdef CONFIG_OF
 static struct of_device_id nvt_match_table[] = {
-	{ .compatible = "novatek,NVT-ts-spi",},
+	{ .compatible = "novatek,nt36672c-ts-spi",},
 	{ },
 };
 MODULE_DEVICE_TABLE(of, nvt_match_table);
