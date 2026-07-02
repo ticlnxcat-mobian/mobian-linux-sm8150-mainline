@@ -14,4 +14,4 @@
 
 &panel { compatible = "tianma,nt36672c"; };
 
-&nt36672c { firmware-name = "j20s_novatek_ts_fw01.bin"; };
+&nt36672c { firmware-name = "novatek/j20s_novatek_ts_fw01.bin"; };
