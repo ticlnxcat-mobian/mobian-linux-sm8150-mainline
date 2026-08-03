@@ -749,8 +749,8 @@
 	model = "vayu";
 
 	audio-routing = "RX_BIAS", "MCLK",
-		"AMIC1", "MIC BIAS3",
-		"AMIC3", "MIC BIAS1";
+		"AMIC1", "MIC BIAS1",
+		"AMIC3", "MIC BIAS3";
 
 	mm1-dai-link {
 		link-name = "MultiMedia1";
