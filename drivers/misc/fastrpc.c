@@ -455,6 +455,12 @@ static int __fastrpc_buf_alloc(struct fastrpc_user *fl, struct device *dev,
 		return -ENOMEM;
 	}
 
+	/* Temporal debug */
+	dev_info(dev, "FASTRPC-INFO: coherent-dma-addr=%pad coherent-dma-mask=%#llx dma-mask=%#llx\n",
+		&buf->dma_addr,
+		(u64)dev->coherent_dma_mask,
+		dev->dma_mask ? (u64)*dev->dma_mask : 0);
+
 	*obuf = buf;
 
 	return 0;
@@ -1226,6 +1232,9 @@ static int fastrpc_invoke_send(struct fastrpc_session_ctx *sctx,
 	msg->handle = handle;
 	msg->sc = ctx->sc;
 	msg->addr = ctx->buf ? ctx->buf->dma_addr : 0;
+	/* Temporal debug */
+	dev_info(sctx->dev, "FASTRPC-INFO: computed-coherent-dma-addr=%pad\n",
+		&msg->addr);
 	msg->size = roundup(ctx->msg_sz, PAGE_SIZE);
 	fastrpc_context_get(ctx);
 
