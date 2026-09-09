@@ -2277,7 +2277,7 @@
 				mboxes = <&apss_shared 24>;
 
 				fastrpc {
-					compatible = "qcom,fastrpc";
+					compatible = "qcom,sm8150-sdsp-fastrpc";
 					qcom,glink-channels = "fastrpcglink-apps-dsp";
 					label = "sdsp";
 					qcom,non-secure-domain;

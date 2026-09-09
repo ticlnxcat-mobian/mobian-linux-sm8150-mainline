@@ -2364,6 +2364,11 @@ static const struct fastrpc_soc_data kaanapali_soc_data = {
 	.dma_addr_bits_default = 32,
 };
 
+static const struct fastrpc_soc_data sm8150_sdsp_soc_data = {
+	.sid_pos = 32,
+	.dma_addr_bits_default = 32,
+};
+
 static const struct fastrpc_soc_data default_soc_data = {
 	.sid_pos = 32,
 	.dma_addr_bits_cdsp = 32,
@@ -2577,6 +2582,7 @@ static int fastrpc_rpmsg_callback(struct rpmsg_device *rpdev, void *data,
 
 static const struct of_device_id fastrpc_rpmsg_of_match[] = {
 	{ .compatible = "qcom,kaanapali-fastrpc", .data = &kaanapali_soc_data },
+	{ .compatible = "qcom,sm8150-sdsp-fastrpc", .data = &sm8150_sdsp_soc_data },
 	{ .compatible = "qcom,fastrpc", .data = &default_soc_data },
 	{ },
 };
