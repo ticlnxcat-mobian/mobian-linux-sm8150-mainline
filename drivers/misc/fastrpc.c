@@ -261,6 +261,7 @@ struct fastrpc_soc_data {
 	u32 sid_pos;
 	u32 dma_addr_bits_cdsp;
 	u32 dma_addr_bits_default;
+	u32 dma_addr_coherent_bits_default;
 };
 
 struct fastrpc_channel_ctx {
@@ -2234,6 +2235,7 @@ static int fastrpc_cb_probe(struct platform_device *pdev)
 	unsigned long flags;
 	int rc;
 	u32 dma_bits;
+	u32 dma_coherent_bits = 0;
 
 	cctx = dev_get_drvdata(dev->parent);
 	if (!cctx)
@@ -2248,6 +2250,9 @@ static int fastrpc_cb_probe(struct platform_device *pdev)
 		return -ENOSPC;
 	}
 	dma_bits = cctx->soc_data->dma_addr_bits_default;
+	if (cctx->soc_data->dma_addr_coherent_bits_default) {
+		dma_coherent_bits = cctx->soc_data->dma_addr_coherent_bits_default;
+	}
 	sess = &cctx->session[cctx->sesscount++];
 	sess->used = false;
 	sess->valid = true;
@@ -2275,6 +2280,16 @@ static int fastrpc_cb_probe(struct platform_device *pdev)
 	if (rc) {
 		dev_err(dev, "%u-bit DMA enable failed\n", dma_bits);
 		return rc;
+	}
+
+	/* Reconfigure dme coherent_mask */
+	if (dma_coherent_bits) {
+		rc = dma_set_coherent_mask(dev, DMA_BIT_MASK(dma_coherent_bits));
+		if (rc) {
+			dev_err(dev, "%u-bit coherent DMA mask failed\n",
+				dma_coherent_bits);
+			return rc;
+		}
 	}
 
 	return 0;
@@ -2367,6 +2382,7 @@ static const struct fastrpc_soc_data kaanapali_soc_data = {
 static const struct fastrpc_soc_data sm8150_sdsp_soc_data = {
 	.sid_pos = 32,
 	.dma_addr_bits_default = 32,
+	.dma_addr_coherent_bits_default = 32,
 };
 
 static const struct fastrpc_soc_data default_soc_data = {
