@@ -262,6 +262,7 @@ struct fastrpc_soc_data {
 	u32 dma_addr_bits_cdsp;
 	u32 dma_addr_bits_default;
 	u32 dma_addr_coherent_bits_default;
+	bool no_sid_offset;
 };
 
 struct fastrpc_channel_ctx {
@@ -320,6 +321,9 @@ static inline dma_addr_t fastrpc_ipa_to_dma_addr(struct fastrpc_channel_ctx *cct
 {
 	if (!cctx->soc_data->sid_pos)
 		return 0;
+	/* Do not reverse to raw IOVA when no_sid_offset is enabled in soc_data */
+	if (cctx->soc_data->no_sid_offset)
+		return iova;
 	return iova & GENMASK_ULL(cctx->soc_data->sid_pos - 1, 0);
 }
 
@@ -479,7 +483,8 @@ static int fastrpc_buf_alloc(struct fastrpc_user *fl, struct device *dev,
 
 	buf = *obuf;
 
-	if (fl->sctx && fl->sctx->sid)
+	/* Skip adding the sid offset when no_sid_offset is enabled in soc_data*/
+	if (fl->sctx && fl->sctx->sid && !fl->cctx->soc_data->no_sid_offset)
 		buf->dma_addr += fastrpc_sid_offset(fl->cctx, fl->sctx);
 
 	return 0;
@@ -835,6 +840,9 @@ static const struct dma_buf_ops fastrpc_dma_buf_ops = {
 
 static dma_addr_t fastrpc_compute_dma_addr(struct fastrpc_user *fl, dma_addr_t sg_dma_addr)
 {
+	/* Skip adding the sid offset when no_sid_offset is enabled in soc_data*/
+	if (fl->cctx->soc_data->no_sid_offset)
+		return sg_dma_addr;
 	return sg_dma_addr + fastrpc_sid_offset(fl->cctx, fl->sctx);
 }
 
