@@ -2391,6 +2391,7 @@ static const struct fastrpc_soc_data sm8150_sdsp_soc_data = {
 	.sid_pos = 32,
 	.dma_addr_bits_default = 32,
 	.dma_addr_coherent_bits_default = 32,
+	.no_sid_offset = true,
 };
 
 static const struct fastrpc_soc_data default_soc_data = {
