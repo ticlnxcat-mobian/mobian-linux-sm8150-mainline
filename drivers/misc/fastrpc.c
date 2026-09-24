@@ -2389,8 +2389,8 @@ static const struct fastrpc_soc_data kaanapali_soc_data = {
 
 static const struct fastrpc_soc_data sm8150_sdsp_soc_data = {
 	.sid_pos = 32,
-	.dma_addr_bits_default = 33,
-	.dma_addr_coherent_bits_default = 33,
+	.dma_addr_bits_default = 34,
+	.dma_addr_coherent_bits_default = 34,
 	.no_sid_offset = true,
 };
 
