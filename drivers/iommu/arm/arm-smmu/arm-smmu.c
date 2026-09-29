@@ -834,6 +834,14 @@ static int arm_smmu_init_domain_context(struct arm_smmu_domain *smmu_domain,
 	if (pgtbl_cfg.quirks & IO_PGTABLE_QUIRK_ARM_TTBR1) {
 		domain->geometry.aperture_start = ~0UL << ias;
 		domain->geometry.aperture_end = ~0UL;
+	} else if (dev && dev->of_node &&
+		of_property_read_bool(dev->of_node, "qcom,shifted-iova")) {
+		u32 reg;
+		if (!of_property_read_u32(dev->of_node, "reg", &reg)) {
+			domain->geometry.aperture_start = (u64)reg << 32;
+			domain->geometry.aperture_end =
+				domain->geometry.aperture_start + (1UL << 32) - 1;
+		}
 	} else {
 		domain->geometry.aperture_end = (1UL << ias) - 1;
 	}
