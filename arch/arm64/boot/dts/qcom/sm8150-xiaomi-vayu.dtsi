@@ -721,6 +721,20 @@
 &remoteproc_slpi {
 	status = "okay";
 	firmware-name = "qcom/sm8150/vayu/slpi.mbn";
+
+	glink-edge {
+		fastrpc {
+			compute-cb@1 {
+				qcom,shifted-iova;
+			};
+			compute-cb@2 {
+				qcom,shifted-iova;
+			};
+			compute-cb@3 {
+				qcom,shifted-iova;
+			};
+		};
+	};
 };
 
 &sdhc_2 {
